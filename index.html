@@ -604,7 +604,7 @@ height:280px;
 <header>
 
 <div class="logo">
-NØVRA
+VIBELEVEL
 </div>
 
 <div class="header-actions">
@@ -657,12 +657,10 @@ oninput="searchProducts()">
 TIENDA MUNDIAL
 </div>
 
-<h1>NØVRA</h1>
+<h1>VIBELEVEL</h1>
 
 <p>
-Descubre productos seleccionados para
-la vida moderna, estilo, tecnología
-y uso diario.
+Descubre las prendas exoticas del mundo de VIBELEVEL 
 </p>
 
 <button
@@ -680,11 +678,6 @@ onclick="filterCategory('ALL',this)">
 TODOS
 </button>
 
-<button
-class="category"
-onclick="filterCategory('TECH',this)">
-TECNOLOGÍA
-</button>
 
 <button
 class="category"
@@ -692,11 +685,6 @@ onclick="filterCategory('FASHION',this)">
 MODA
 </button>
 
-<button
-class="category"
-onclick="filterCategory('HOME',this)">
-HOGAR
-</button>
 
 <button
 class="category"
@@ -747,9 +735,9 @@ id="products">
 </section>
 
 <footer>
-NØVRA — TIENDA MUNDIAL
+VIBELEVEL— TIENDA MUNDIAL
 <br><br>
-© 2026 NØVRA
+© 2026 VIBELEVEL 
 </footer>
 
 <div
@@ -885,7 +873,7 @@ Selecciona tu país
 <option>Países Bajos</option>
 <option>Reino Unido</option>
 <option>Estados Unidos</option>
-<option>Canadá</option>
+<option>RD</option>
 <option>Otro</option>
 
 </select>
@@ -919,10 +907,13 @@ onclick="paymentChanged()"
 required>
 
 <div>
-BANGE
-<small>
-Transferencia bancaria
-</small>
+  BANGE
+  <small>Transferencia bancaria</small>
+  <div class="payment-details">
+    <strong>Titular:</strong> Nicolás Salvador Lopete Sima
+    <br>
+    <strong>Cuenta:</strong> 38816123501-21
+  </div>
 </div>
 
 </label>
@@ -935,12 +926,17 @@ name="payment"
 value="MUNI_DINERO"
 onclick="paymentChanged()">
 
+
 <div>
-MUNI DINERO
-<small>
-Pago móvil
-</small>
+  MUNI DINERO
+  <small>Pago móvil</small>
+  <div class="payment-details">
+    <strong>Titular:</strong> Nicolás Salvador Lopete Sima
+    <br>
+    <strong>Número:</strong> +240555626619
+  </div>
 </div>
+  
 
 </label>
 
@@ -2208,21 +2204,13 @@ throw orderError;
    4. CREAR PRODUCTOS DEL PEDIDO
 ========================= */
 
-const items=
-cart.map(item=>({
-
-order_id:order.id,
-
-product_id:item.id,
-
-product_name:item.name,
-
-size:item.size || null,
-
-quantity:item.quantity,
-
-price:item.price
-
+const items = cart.map(item => ({
+  order_id: order.id,
+  product_id: item.id,
+  product_name: item.name,
+  size: item.size || null,
+  quantity: item.quantity,
+  price: item.price
 }));
 
 const {error:itemError}=
@@ -2233,45 +2221,26 @@ await supabaseClient
 if(itemError)
 throw itemError;
 
-
 /* =========================
    5. ACTUALIZAR STOCK
 ========================= */
 
-for(const item of cart){
+for (const item of cart) {
 
-const product=
-productsData.find(
-p=>p.id===item.id
-);
+  const { data, error } =
+    await supabaseClient.rpc(
+      "reduce_product_stock",
+      {
+        p_product_id: item.id,
+        p_quantity: item.quantity
+      }
+    );
 
-if(!product)
-continue;
-
-const newStock=
-Math.max(
-0,
-Number(product.stock)-
-Number(item.quantity)
-);
-
-for(const item of cart){
-
-  const {data,error}=await supabaseClient.rpc(
-    "reduce_product_stock",
-    {
-      p_product_id:item.id,
-      p_quantity:item.quantity
-    }
-  );
-
-  if(error || data!==true){
+  if (error || data !== true) {
     throw new Error(
       `Stock insuficiente para ${item.name}`
     );
   }
-
-   }
 
 }
 
@@ -2317,7 +2286,7 @@ closeModal("checkoutOverlay");
 const whatsappNumber="240555626619";
 
 const whatsappMessage=
-`Hola NØVRA 👋
+`Hola VIBELEVEL 👋
 
 He realizado un pedido.
 
@@ -2329,16 +2298,14 @@ Total: €${total.toFixed(2)}
 
 Quiero confirmar mi pedido.`;
 
-const whatsappURL=
-"https://wa.me/"+
-whatsappNumber+
-"?text="+
-encodeURIComponent(whatsappMessage);
+const whatsappURL =
+  "https://wa.me/" +
+  whatsappNumber +
+  "?text=" +
+  encodeURIComponent(whatsappMessage);
 
-window.open(
-whatsappURL,
-"_blank"
-);
+window.location.href = whatsappURL;
+  
 showToast(
 "Pedido enviado: "+orderNumber
 );
