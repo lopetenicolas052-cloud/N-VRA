@@ -1081,6 +1081,122 @@ id="toast">
 
 <script>
 
+/* =====================================
+   VIBELEVEL — SISTEMA INTERNACIONAL
+   MONEDA BASE: XAF
+===================================== */
+
+const BASE_CURRENCY = "XAF";
+
+const COUNTRY_CURRENCIES = {
+  GQ: "XAF",
+  CM: "XAF",
+  GA: "XAF",
+  CG: "XAF",
+  TD: "XAF",
+  CF: "XAF",
+
+  ES: "EUR",
+  FR: "EUR",
+  DE: "EUR",
+  IT: "EUR",
+  PT: "EUR",
+  BE: "EUR",
+  NL: "EUR",
+
+  US: "USD",
+  NG: "NGN",
+  GB: "GBP",
+  JP: "JPY",
+  CN: "CNY",
+  ZA: "ZAR",
+  MA: "MAD",
+  GH: "GHS",
+  KE: "KES",
+  CA: "CAD",
+  AU: "AUD",
+  CH: "CHF",
+  BR: "BRL",
+  IN: "INR"
+};
+
+let exchangeRates = { XAF: 1 };
+let visitorCountry = "GQ";
+let visitorCurrency = "XAF";
+
+function detectCountry() {
+  const languages = navigator.languages || [navigator.language];
+
+  for (const language of languages) {
+    const region = language.match(/[-_]([A-Z]{2})$/i);
+
+    if (region) {
+      const country = region[1].toUpperCase();
+
+      if (COUNTRY_CURRENCIES[country]) {
+        return country;
+      }
+    }
+  }
+
+  return "GQ";
+}
+
+async function loadExchangeRates() {
+  try {
+    const response = await fetch(
+      "https://open.er-api.com/v6/latest/XAF"
+    );
+
+    if (!response.ok) throw new Error("Exchange API error");
+
+    const data = await response.json();
+
+    if (data.result !== "success") {
+      throw new Error("Exchange rates unavailable");
+    }
+
+    exchangeRates = {
+      XAF: 1,
+      ...data.rates
+    };
+
+  } catch (error) {
+    console.error("Currency error:", error);
+  }
+}
+
+function initializeCurrency() {
+  visitorCountry = detectCountry();
+
+  visitorCurrency =
+    COUNTRY_CURRENCIES[visitorCountry] || "XAF";
+}
+
+function formatPrice(amount) {
+  const rate = exchangeRates[visitorCurrency];
+
+  // Si no hay cotización disponible, mostrar XAF.
+  if (!rate) {
+    return new Intl.NumberFormat("fr-FR", {
+      style: "currency",
+      currency: "XAF",
+      maximumFractionDigits: 0
+    }).format(amount);
+  }
+
+  const converted = Number(amount) * rate;
+
+  return new Intl.NumberFormat(
+    navigator.language || "es-ES",
+    {
+      style: "currency",
+      currency: visitorCurrency,
+      maximumFractionDigits: 2
+    }
+  ).format(converted);
+}
+  
 const productsData=[
 
 {
