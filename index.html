@@ -1514,7 +1514,7 @@ ${p.category}
 <div class="price-row">
 
 <span class="price">
-€${p.price.toFixed(2)}
+${formatPrice(p.price)}
 </span>
 
 <span class="old-price">
@@ -1615,7 +1615,7 @@ ${selectedProduct.description}
 </div>
 
 <div class="detail-price">
-€${selectedProduct.price.toFixed(2)}
+${formatPrice(selectedProduct.price)}
 </div>
 
 ${sizes
@@ -1799,7 +1799,7 @@ ${item.size||""}
 </div>
 
 <div class="cart-price">
-€${(item.price*item.quantity).toFixed(2)}
+${formatPrice(item.price * item.quantity)}
 </div>
 
 <div class="qty">
@@ -1956,7 +1956,7 @@ ${p.name}
 </div>
 
 <div class="cart-price">
-€${p.price.toFixed(2)}
+${formatPrice(p.price)}
 </div>
 
 <button
@@ -1998,17 +1998,14 @@ cart.reduce(
 0
 );
 
-document.getElementById("checkoutSubtotal")
-.textContent=
-"€"+subtotal.toFixed(2);
+document.getElementById("checkoutSubtotal").textContent =
+  formatPrice(subtotal);
 
-document.getElementById("checkoutShipping")
-.textContent=
-"€0.00";
+document.getElementById("checkoutShipping").textContent =
+  formatPrice(0);
 
-document.getElementById("checkoutTotal")
-.textContent=
-"€"+subtotal.toFixed(2);
+document.getElementById("checkoutTotal").textContent =
+  formatPrice(subtotal);
 
 document
 .getElementById("checkoutOverlay")
@@ -2410,7 +2407,7 @@ Código de pedido: ${orderNumber}
 
 Nombre: ${name}
 
-Total: €${total.toFixed(2)}
+Total: ${formatPrice(total)}
 
 Quiero confirmar mi pedido.`;
 
@@ -2569,6 +2566,10 @@ setTimeout(
 
 async function initializeStore(){
 
+initializeCurrency();
+
+await loadExchangeRates();
+
 updateBadges();
 
 renderProducts();
@@ -2578,6 +2579,8 @@ await loadProducts();
 updateBadges();
 
 }
+
+initializeStore();
 
 initializeStore();
 
